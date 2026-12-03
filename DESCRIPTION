@@ -1,12 +1,13 @@
 Type: Package
 Package: piamutils
 Title: Utilities for the piam-verse
-Version: 0.2.1
-Date: 2026-09-18
+Version: 0.3.0
+Date: 2026-12-03
 Authors@R: c(
     person("Falk", "Benke", , "benke@pik-potsdam.de", role = c("aut", "cre")),
     person("Alex K.", "Hagen",email = "alex.hagen@pik-potsdam.de", role = c("aut"), comment = c(ORCID = "0000-0003-4793-8664")),
-    person("Christof", "Schötz", role = "aut")
+    person("Christof", "Schötz", role = "aut"),
+    person("Leonie", "Schweiger", , "leonie.schweiger@pik-potsdam.de", role = "aut")
   )
 Description: This package contains utilities and helpers needed in various piam libraries.
 License: LGPL-3
@@ -14,6 +15,7 @@ URL: https://github.com/pik-piam/piamutils
 Imports:
     dplyr,
     gamstransfer,
+    madrat,
     magclass,
     magrittr,
     pkgload,
@@ -24,4 +26,4 @@ Imports:
 Suggests:
     testthat
 Encoding: UTF-8
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

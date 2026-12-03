@@ -1,6 +1,6 @@
 # Utilities for the piam-verse
 
-R package **piamutils**, version **0.2.1**
+R package **piamutils**, version **0.3.0**
 
    [![R build status](https://github.com/pik-piam/piamutils/workflows/check/badge.svg)](https://github.com/pik-piam/piamutils/actions) [![codecov](https://codecov.io/gh/pik-piam/piamutils/branch/master/graph/badge.svg)](https://app.codecov.io/gh/pik-piam/piamutils) [![r-universe](https://pik-piam.r-universe.dev/badges/piamutils)](https://pik-piam.r-universe.dev/builds)
 
@@ -38,17 +38,19 @@ In case of questions / problems please contact Falk Benke <benke@pik-potsdam.de>
 
 To cite package **piamutils** in publications use:
 
-Benke F, Hagen A, Schötz C (2026). "piamutils: Utilities for the piam-verse." Version: 0.2.1, <https://github.com/pik-piam/piamutils>.
+Benke F, Hagen A, Schötz C, Schweiger L (2026). "piamutils: Utilities for the piam-verse." Version: 0.3.0, <https://github.com/pik-piam/piamutils>.
 
 A BibTeX entry for LaTeX users is
 
  ```latex
 @Misc{,
   title = {piamutils: Utilities for the piam-verse},
-  author = {Falk Benke and Alex K. Hagen and Christof Schötz},
-  date = {2026-09-18},
+  author = {Falk Benke and Alex K. Hagen and Christof Schötz and Leonie Schweiger},
+  date = {2026-12-03},
   year = {2026},
   url = {https://github.com/pik-piam/piamutils},
-  note = {Version: 0.2.1},
+  note = {Version: 0.3.0},
 }
 ```
+
+<!-- end of generated readme -->
