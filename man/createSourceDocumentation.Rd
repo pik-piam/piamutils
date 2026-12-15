@@ -7,7 +7,8 @@
 createSourceDocumentation(
   fullFunction,
   outputFolder = ".",
-  fileName = "sources"
+  fileName = "sources",
+  unresolvedCalcFunctions = c()
 )
 }
 \arguments{
@@ -17,11 +18,19 @@ createSourceDocumentation(
 working directory}
 
 \item{fileName}{name of the files csv and bib file to be exported, defaults to "sources"}
+
+\item{unresolvedCalcFunctions}{optional string vector of calc functions for which the sources should not be listed
+when called by other calc functions. Instead, the calc functions will be listed explicitly under sources.
+Useful for common calculations used as weight by many functions, e.g. GDP and Population.
+Note that this implementation does not differentiate between sources read in by the excluded
+calc functions and sources read in through another route.
+So if function A calls functions B and C that each read in the same source D, but only
+B is excluded, the source D is dropped, even though it is read in by function C.}
 }
 \description{
 Collects the sources of all calcFunctions in the full function and their
 respective bibtex entries in SOURCE_INFO.txt if available.
-Saves a table with the calcFunctions, source names and bibtex keys as csv.
+Saves a table with file names, their calc functions, sources and bibtex keys as csv.
 Saves all bibtex entries in a .bib file.
 }
 \author{

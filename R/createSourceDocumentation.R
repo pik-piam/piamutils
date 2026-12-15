@@ -2,7 +2,7 @@
 #'
 #' Collects the sources of all calcFunctions in the full function and their
 #' respective bibtex entries in SOURCE_INFO.txt if available.
-#' Saves a table with the calcFunctions, source names and bibtex keys as csv.
+#' Saves a table with file names, their calc functions, sources and bibtex keys as csv.
 #' Saves all bibtex entries in a .bib file.
 #'
 #' @author Leonie Schweiger, Falk Benke
@@ -11,9 +11,18 @@
 #' @param outputFolder path to location to store output, defaults to current
 #' working directory
 #' @param fileName name of the files csv and bib file to be exported, defaults to "sources"
+#' @param unresolvedCalcFunctions optional string vector of calc functions for which the sources should not be listed
+#' when called by other calc functions. Instead, the calc functions will be listed explicitly under sources.
+#' Useful for common calculations used as weight by many functions, e.g. GDP and Population.
+#' Note that this implementation does not differentiate between sources read in by the excluded
+#' calc functions and sources read in through another route.
+#' So if function A calls functions B and C that each read in the same source D, but only
+#' B is excluded, the source D is dropped, even though it is read in by function C.
 #'
 #' @export
-createSourceDocumentation <- function(fullFunction, outputFolder = ".", fileName = "sources") {
+createSourceDocumentation <- function(fullFunction, outputFolder = ".", fileName = "sources",
+                                      unresolvedCalcFunctions = c()) {
+
   # get mapping of calc functions to file names in full function
   mapping <- extractCalcOutputCalls(fullFunction)
   mapping$Source <- ""
@@ -22,16 +31,28 @@ createSourceDocumentation <- function(fullFunction, outputFolder = ".", fileName
   bibtex <- list()
 
   # iterate over output files
-  for (fn in mapping$Filename) {
-    sources <- madrat::getSources(mapping[mapping$Filename == fn, "CalcFunction"])
+  for (fname in mapping$Filename) {
+
+    fct <- mapping[mapping$Filename == fname, "CalcFunction"]
+
+    sources <- sort(madrat::getSources(fct)$source)
+
+    # check if any of the excluded calc functions are called by this calc function
+    for (u in unresolvedCalcFunctions) {
+      if (u %in% madrat::getDependencies(fct, direction = "in")$func) {
+        # remove sources associated with an excluded calc function and lists the
+        # calc function explicitly in the "Source" column of the output
+        sources <- c(setdiff(sources, sort(madrat::getSources(u)$source)), u)
+      }
+    }
 
     # add sources for a given output file
-    mapping[mapping$Filename == fn, "Source"] <- paste0(sort(sources$source), collapse = ", ")
+    mapping[mapping$Filename == fname, "Source"] <- paste0(sources, collapse = ", ")
 
     bibentries <- c()
 
     # for each source, check if additional documentation in bibtex format is available
-    for (s in sources$source) {
+    for (s in sources) {
       sourceFile <- findSourceInfo(s)
       if (file.exists(sourceFile)) {
         b <- extractBibEntriesFromText(sourceFile)
@@ -41,7 +62,7 @@ createSourceDocumentation <- function(fullFunction, outputFolder = ".", fileName
     }
 
     bibtexStr <- if (length(bibentries) == 0) "" else paste0("[@", sort(bibentries), "]", collapse = ", ")
-    mapping[mapping$Filename == fn, "BibTex"] <- bibtexStr
+    mapping[mapping$Filename == fname, "BibTex"] <- bibtexStr
   }
 
   mapping <- mapping[order(mapping$Filename), , drop = FALSE]
