@@ -1,13 +1,14 @@
-#' Create source documentation for a given madrat full function
+#' Create source documentation for a given madrat full function or madrat package
 #'
-#' Collects the sources of all calcFunctions in the full function and their
-#' respective bibtex entries in SOURCE_INFO.txt if available.
+#' Collects the sources of all calc functions in the given full function or madrat package
+#' and their respective bibtex entries in SOURCE_INFO.txt if available.
 #' Saves a table with file names, their calc functions, sources and bibtex keys as csv.
 #' Saves all bibtex entries in a .bib file.
 #'
 #' @author Leonie Schweiger, Falk Benke
 #'
 #' @param fullFunction a madrat full function
+#' @param package a madrat package
 #' @param outputFolder path to location to store output, defaults to current
 #' working directory
 #' @param fileName name of the files csv and bib file to be exported, defaults to "sources"
@@ -20,20 +21,19 @@
 #' B is excluded, the source D is dropped, even though it is read in by function C.
 #'
 #' @export
-createSourceDocumentation <- function(fullFunction, outputFolder = ".", fileName = "sources",
-                                      unresolvedCalcFunctions = c()) {
+createSourceDocumentation <- function(fullFunction = NULL, package = NULL, outputFolder = ".",
+                                      fileName = "sources", unresolvedCalcFunctions = c()) {
+  mapping <- extractCalcOutputCalls(fullFunction, package)
 
   # get mapping of calc functions to file names in full function
-  mapping <- extractCalcOutputCalls(fullFunction)
   mapping$Source <- ""
   mapping$BibTex <- ""
 
   bibtex <- list()
 
   # iterate over output files
-  for (fname in mapping$Filename) {
-
-    fct <- mapping[mapping$Filename == fname, "CalcFunction"]
+  for (i in seq(1, nrow(mapping))) {
+    fct <- mapping[i, "CalcFunction"]
 
     sources <- sort(madrat::getSources(fct)$source)
 
@@ -47,7 +47,7 @@ createSourceDocumentation <- function(fullFunction, outputFolder = ".", fileName
     }
 
     # add sources for a given output file
-    mapping[mapping$Filename == fname, "Source"] <- paste0(sources, collapse = ", ")
+    mapping[i, "Source"] <- paste0(sources, collapse = ", ")
 
     bibentries <- c()
 
@@ -62,43 +62,55 @@ createSourceDocumentation <- function(fullFunction, outputFolder = ".", fileName
     }
 
     bibtexStr <- if (length(bibentries) == 0) "" else paste0("[@", sort(bibentries), "]", collapse = ", ")
-    mapping[mapping$Filename == fname, "BibTex"] <- bibtexStr
+    mapping[i, "BibTex"] <- bibtexStr
   }
 
-  mapping <- mapping[order(mapping$Filename), , drop = FALSE]
-
   utils::write.csv(mapping, file.path(outputFolder, paste0(fileName, ".csv")), row.names = FALSE)
-  writeLines(unique(unlist(bibtex, use.names = FALSE)), file.path(outputFolder, paste0(fileName, ".bib")))
+  if (length(bibtex) > 0) {
+    writeLines(unique(unlist(bibtex, use.names = FALSE)), file.path(outputFolder, paste0(fileName, ".bib")))
+  } else {
+    message("No bibtex file was generated, because no bibtex documentation was found.")
+  }
 }
 
 #' parse full function to obtain a mapping of calc functions and the output
 #' files they are producing
 #' @param fullFunction a madrat full function
-extractCalcOutputCalls <- function(fullFunction) {
-  # convert the function body to text
-  text <- paste(deparse(fullFunction), collapse = "\n")
+extractCalcOutputCalls <- function(fullFunction = NULL, package = NULL) {
+  if (!is.null(fullFunction)) {
+    # convert the function body to text
+    text <- paste(deparse(fullFunction), collapse = "\n")
 
-  # regex to match calcOutput("FunctionName", ..., file = "filename.cs4r")
-  pattern <- 'calcOutput\\s*\\(\\s*"([A-Za-z0-9_]+)"[^\\)]*file\\s*=\\s*"([A-Za-z0-9_./]+)"'
+    # regex to match calcOutput("FunctionName", ..., file = "filename.cs4r")
+    pattern <- 'calcOutput\\s*\\(\\s*"([A-Za-z0-9_]+)"[^\\)]*file\\s*=\\s*"([A-Za-z0-9_./]+)"'
 
-  # find matches
-  matches <- gregexpr(pattern, text, perl = TRUE)
-  captures <- regmatches(text, matches)[[1]]
+    # find matches
+    matches <- gregexpr(pattern, text, perl = TRUE)
+    captures <- regmatches(text, matches)[[1]]
 
-  # extract filenames and function names
-  extract <- lapply(captures, function(x) {
-    m <- regmatches(x, regexec(pattern, x, perl = TRUE))[[1]]
-    data.frame(Filename = m[3], CalcFunction = paste("calc", m[2], sep = ""), stringsAsFactors = FALSE)
-  })
+    # extract filenames and function names
+    extract <- lapply(captures, function(x) {
+      m <- regmatches(x, regexec(pattern, x, perl = TRUE))[[1]]
+      data.frame(Filename = m[3], CalcFunction = paste("calc", m[2], sep = ""), stringsAsFactors = FALSE)
+    })
 
-  # combine into one data.frame
-  return(do.call(rbind, extract))
+    # combine into one data.frame
+    mapping <- do.call(rbind, extract)
+    mapping <- mapping[order(mapping$Filename), , drop = FALSE]
+    return(mapping)
+  } else if (!is.null(package)) {
+    # radix sorting is independent of the locale, which keeps the stored list stable across machines
+    calcFunctions <- sort(grep("^calc", ls(getNamespace("mrindustry")), value = TRUE), method = "radix")
+    return(data.frame(CalcFunction = calcFunctions))
+  } else {
+    stop("You must either pass 'fullFunction' or 'package'.")
+  }
 }
+
 
 #' get the SOURCE_INFO.txt from the newest version of the source folder
 #' @param source a madrat source name
 findSourceInfo <- function(source) {
-
   sourceFolder <- madrat:::getSourceFolder(source, subtype = NULL) # nolint
 
   # Case 1 — SOURCE_INFO.txt directly in folder ----
