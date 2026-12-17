@@ -23,6 +23,7 @@ Authors:
   \item Falk Benke \email{benke@pik-potsdam.de}
   \item Alex K. Hagen \email{alex.hagen@pik-potsdam.de} (\href{https://orcid.org/0000-0003-4793-8664}{ORCID})
   \item Christof Schötz
+  \item Leonie Schweiger \email{leonie.schweiger@pik-potsdam.de}
 }
 
 }
