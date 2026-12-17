@@ -46,7 +46,7 @@ A BibTeX entry for LaTeX users is
 @Misc{,
   title = {piamutils: Utilities for the piam-verse},
   author = {Falk Benke and Alex K. Hagen and Christof Schötz and Leonie Schweiger},
-  date = {2026-12-15},
+  date = {2026-12-17},
   year = {2026},
   url = {https://github.com/pik-piam/piamutils},
   note = {Version: 0.3.0},

@@ -2,7 +2,7 @@ Type: Package
 Package: piamutils
 Title: Utilities for the piam-verse
 Version: 0.3.0
-Date: 2026-12-15
+Date: 2026-12-17
 Authors@R: c(
     person("Falk", "Benke", , "benke@pik-potsdam.de", role = c("aut", "cre")),
     person("Alex K.", "Hagen",email = "alex.hagen@pik-potsdam.de", role = c("aut"), comment = c(ORCID = "0000-0003-4793-8664")),

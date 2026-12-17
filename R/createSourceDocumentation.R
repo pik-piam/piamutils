@@ -5,7 +5,7 @@
 #' Saves a table with file names, their calc functions, sources and bibtex keys as csv.
 #' Saves all bibtex entries in a .bib file.
 #'
-#' @author Leonie Schweiger, Falk Benke
+#' @author Leonie Schweiger, Tobias Diez, Falk Benke
 #'
 #' @param fullFunction a madrat full function
 #' @param package a madrat package
@@ -76,6 +76,7 @@ createSourceDocumentation <- function(fullFunction = NULL, package = NULL, outpu
 #' parse full function to obtain a mapping of calc functions and the output
 #' files they are producing
 #' @param fullFunction a madrat full function
+#' @param package a madrat package name
 extractCalcOutputCalls <- function(fullFunction = NULL, package = NULL) {
   if (!is.null(fullFunction)) {
     # convert the function body to text

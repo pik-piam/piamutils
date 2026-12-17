@@ -2,10 +2,11 @@
 % Please edit documentation in R/createSourceDocumentation.R
 \name{createSourceDocumentation}
 \alias{createSourceDocumentation}
-\title{Create source documentation for a given madrat full function}
+\title{Create source documentation for a given madrat full function or madrat package}
 \usage{
 createSourceDocumentation(
-  fullFunction,
+  fullFunction = NULL,
+  package = NULL,
   outputFolder = ".",
   fileName = "sources",
   unresolvedCalcFunctions = c()
@@ -13,6 +14,8 @@ createSourceDocumentation(
 }
 \arguments{
 \item{fullFunction}{a madrat full function}
+
+\item{package}{a madrat package}
 
 \item{outputFolder}{path to location to store output, defaults to current
 working directory}
@@ -28,11 +31,11 @@ So if function A calls functions B and C that each read in the same source D, bu
 B is excluded, the source D is dropped, even though it is read in by function C.}
 }
 \description{
-Collects the sources of all calcFunctions in the full function and their
-respective bibtex entries in SOURCE_INFO.txt if available.
+Collects the sources of all calc functions in the given full function or madrat package
+and their respective bibtex entries in SOURCE_INFO.txt if available.
 Saves a table with file names, their calc functions, sources and bibtex keys as csv.
 Saves all bibtex entries in a .bib file.
 }
 \author{
-Leonie Schweiger, Falk Benke
+Leonie Schweiger, Tobias Diez, Falk Benke
 }

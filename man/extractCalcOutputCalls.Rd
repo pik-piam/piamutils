@@ -5,10 +5,12 @@
 \title{parse full function to obtain a mapping of calc functions and the output
 files they are producing}
 \usage{
-extractCalcOutputCalls(fullFunction)
+extractCalcOutputCalls(fullFunction = NULL, package = NULL)
 }
 \arguments{
 \item{fullFunction}{a madrat full function}
+
+\item{package}{a madrat package name}
 }
 \description{
 parse full function to obtain a mapping of calc functions and the output
