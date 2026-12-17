@@ -101,7 +101,7 @@ extractCalcOutputCalls <- function(fullFunction = NULL, package = NULL) {
     return(mapping)
   } else if (!is.null(package)) {
     # radix sorting is independent of the locale, which keeps the stored list stable across machines
-    calcFunctions <- sort(grep("^calc", ls(getNamespace("mrindustry")), value = TRUE), method = "radix")
+    calcFunctions <- sort(grep("^calc", ls(getNamespace(package)), value = TRUE), method = "radix")
     return(data.frame(CalcFunction = calcFunctions))
   } else {
     stop("You must either pass 'fullFunction' or 'package'.")
